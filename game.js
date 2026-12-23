@@ -95,12 +95,42 @@ function playSound(type) {
   } catch (e) {}
 }
 
-/* === OVĚŘENÍ KÓDU PŘES GOOGLE TABULKU === */
+/* === POMOCNÁ FUNKCE PRO ID ZAŘÍZENÍ === */
+function getDeviceId() {
+  let id = localStorage.getItem("trenazer_rodice_device_id");
+  if (!id) {
+    id = "DEV-" + Math.random().toString(36).substring(2, 11).toUpperCase();
+    localStorage.setItem("trenazer_rodice_device_id", id);
+  }
+  return id;
+}
+
+/* === OVĚŘENÍ KÓDU PŘES GOOGLE TABULKU S PODPOROU OFFLINE === */
 async function verifyAndStartGame() {
   const codeInput = document.getElementById("class-code");
   const nameInput = document.getElementById("player-name");
   const errBox = document.getElementById("login-error");
   const code = codeInput.value.trim().toUpperCase();
+
+  // 1. Kontrola, jestli už je toto zařízení jednou aktivované (funguje i OFFLINE!)
+  const savedCode = localStorage.getItem("trenazer_rodice_activated_code");
+  if (savedCode && (code === "" || code === savedCode)) {
+    state.accessCode = savedCode;
+    state.studentName =
+      nameInput.value.trim() ||
+      localStorage.getItem("trenazer_rodice_player_name") ||
+      "Detektiv";
+    localStorage.setItem("trenazer_rodice_player_name", state.studentName);
+    state.startTime = Date.now();
+
+    document.getElementById("player-badge").textContent =
+      `${state.studentName} (Offline ✓)`;
+    document.getElementById("top-bar").classList.remove("hidden");
+    document.getElementById("owl-widget").classList.remove("hidden");
+    playSound("success");
+    showScreen("screen-map");
+    return;
+  }
 
   if (!code) {
     errBox.textContent = "Zadej prosím přístupový kód.";
@@ -115,17 +145,22 @@ async function verifyAndStartGame() {
   btn.textContent = "⏳ Ověřuji kód...";
 
   try {
+    const deviceId = getDeviceId();
+    // Pošleme do Google Tabulky kód i unikátní ID zařízení
     const res = await fetch(
-      `${SHEETS_API_URL}?action=check&code=${encodeURIComponent(code)}`,
+      `${SHEETS_API_URL}?action=check&code=${encodeURIComponent(code)}&device=${encodeURIComponent(deviceId)}`,
     );
     const data = await res.json();
 
     if (data.valid) {
+      // Uložíme aktivaci přímo do prohlížeče pro budoucí offline spuštění
+      localStorage.setItem("trenazer_rodice_activated_code", code);
       state.accessCode = code;
       if (!nameInput.value.trim() && data.name) {
         nameInput.value = data.name;
       }
       state.studentName = nameInput.value.trim() || "Detektiv";
+      localStorage.setItem("trenazer_rodice_player_name", state.studentName);
       state.startTime = Date.now();
 
       document.getElementById("player-badge").textContent =
@@ -135,12 +170,13 @@ async function verifyAndStartGame() {
       playSound("success");
       showScreen("screen-map");
     } else {
-      errBox.textContent = data.message || "Neplatný přístupový kód.";
+      errBox.textContent =
+        data.message || "Neplatný kód nebo byl dosažen limit 3 zařízení.";
       errBox.classList.remove("hidden");
     }
   } catch (e) {
     errBox.textContent =
-      "Nepodařilo se spojit se serverem. Zkontroluj připojení k internetu.";
+      "Pro první aktivaci kódu je potřeba připojení k internetu.";
     errBox.classList.remove("hidden");
   } finally {
     btn.disabled = false;
@@ -148,37 +184,9 @@ async function verifyAndStartGame() {
   }
 }
 
-/* === ODESLÁNÍ VÝSLEDKŮ DO TABULKY === */
+/* === ODESLÁNÍ VÝSLEDKŮ DO TABULKY (pro offline verzi vypnuto) === */
 async function sendResultsToSheets() {
-  if (!state.accessCode) return;
-
-  const elapsedSec = Math.floor(
-    (Date.now() - (state.startTime || Date.now())) / 1000,
-  );
-  const mins = Math.floor(elapsedSec / 60);
-  const secs = elapsedSec % 60;
-  const timeFormatted = `${mins} min ${secs} s (⭐ ${state.stars})`;
-
-  const payload = {
-    code: state.accessCode,
-    name: state.studentName,
-    game: "Vyjmenovaná slova po B – Domácí trenažér",
-    timeFormatted: timeFormatted,
-    totalMistakes: state.mistakes,
-    mistakesByStation: state.mistakesByStation,
-    mistakeDetails: state.mistakeDetails.join("; "),
-  };
-
-  try {
-    await fetch(SHEETS_API_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-  } catch (e) {
-    console.error("Chyba při ukládání výsledků:", e);
-  }
+  return;
 }
 
 /* === NAVIGACE === */
