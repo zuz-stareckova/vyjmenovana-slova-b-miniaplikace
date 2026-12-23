@@ -1,0 +1,506 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Rubik:wght@400;500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Domácí trenažér: Vyjmenovaná slova po B | Nekonečné procvičování
+    </title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Nunito:wght@500;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <a
+      href="index.html"
+      class="back-to-hub"
+      onclick="return goBackToHub(event);"
+    >
+      ⬅ Rozcestník B
+    </a>
+    <!-- HORNÍ LIŠTA -->
+    <div class="top-bar hidden" id="top-bar">
+      <div class="nav-group">
+        <span class="game-title">
+          <img
+            src="icon_crystal.png"
+            alt="Krystal"
+            class="title-icon"
+            onerror="fixImage(this, 'icon_crystal', '💎')"
+          />
+          Domácí trenažér po B
+        </span>
+        <button class="nav-btn" onclick="showScreen('screen-map')">
+          <img
+            src="icon_map.png"
+            alt="Mapa"
+            onerror="fixImage(this, 'icon_map', '🗺️')"
+          />
+          Výběr miniher
+        </button>
+        <button class="nav-btn" id="sound-btn" onclick="toggleSound()">
+          🔊 Zvuk
+        </button>
+      </div>
+      <div class="nav-group">
+        <span class="player-tag" id="player-badge">Detektiv</span>
+        <div class="notebook">
+          <span>⭐ Hvězdičky:</span>
+          <div
+            class="code-slot unlocked"
+            id="star-counter"
+            style="width: auto; padding: 0 12px"
+          >
+            0
+          </div>
+        </div>
+        <button
+          class="nav-btn"
+          style="background: rgba(16, 185, 129, 0.25); border-color: #10b981"
+          onclick="finishSession()"
+          title="Uložit výsledky a zobrazit přehled"
+        >
+          📊 Ukončit a uložit
+        </button>
+      </div>
+    </div>
+
+    <!-- 0. ÚVODNÍ OBRAZOVKA S PŘIHLÁŠENÍM -->
+    <div class="screen active" id="screen-intro">
+      <div class="intro-layout">
+        <div class="villain-box">
+          <div class="villain-bubble">
+            „Vítej v královské tréninkové aréně! Vyber si jakoukoliv minihru a
+            ukaž, jak skvěle ovládáš vyjmenovaná slova po B!“
+          </div>
+          <div class="villain-avatar">
+            <img
+              src="sova.jpg"
+              alt="Moudrá sova Běla"
+              onerror="fixImage(this, 'sova', '🦉')"
+            />
+          </div>
+          <div class="villain-tag">Moudrá sova Běla</div>
+        </div>
+
+        <div class="story-pill">
+          <div class="intro-badge">
+            🏡 Domácí trenažér • Nekonečná zásoba vět
+          </div>
+          <h1>🎯 Procvičování vyjmenovaných slov po B</h1>
+          <p>
+            Trénuj bez časového stresu přesně to, co tě zrovna baví! Čeká na
+            tebe <strong>5 samostatných miniher</strong> s velkou zásobou vět,
+            chytáků i hádanek, které se pokaždé znovu promíchají.
+          </p>
+
+          <div class="intro-form">
+            <input
+              type="text"
+              id="player-name"
+              placeholder="Tvé jméno (např. Anička, Honzík)..."
+              maxlength="25"
+            />
+            <input
+              type="text"
+              id="class-code"
+              placeholder="🔑 Přístupový kód"
+              maxlength="20"
+              autocomplete="off"
+            />
+            <div id="login-error" class="login-error hidden"></div>
+            <button class="btn" id="btn-start" onclick="verifyAndStartGame()">
+              Spustit trenažér ➔
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAPA MINIHER -->
+    <div class="screen" id="screen-map">
+      <div class="map-board">
+        <div class="map-header-pill">
+          Klikni na minihru, kterou chceš trénovat (můžeš je libovolně střídat)
+        </div>
+
+        <div class="map-pin" id="node-1" onclick="openRoom(1)">
+          <div class="pin-badge" id="badge-1">⭐ 0</div>
+          <img
+            src="icon_mirrors.png"
+            alt="Zrcadla"
+            class="pin-img"
+            onerror="fixImage(this, 'icon_mirrors', '🪞')"
+          />
+          <div class="pin-title">Komnata zrcadel</div>
+        </div>
+
+        <div class="map-pin" id="node-2" onclick="openRoom(2)">
+          <div class="pin-badge" id="badge-2">⭐ 0</div>
+          <img
+            src="icon_box.png"
+            alt="Skříňka"
+            class="pin-img"
+            onerror="fixImage(this, 'icon_box', '🧰')"
+          />
+          <div class="pin-title">Truhličky slov</div>
+        </div>
+
+        <div class="map-pin" id="node-3" onclick="openRoom(3)">
+          <div class="pin-badge" id="badge-3">⭐ 0</div>
+          <img
+            src="icon_library.png"
+            alt="Knihovna"
+            class="pin-img"
+            onerror="fixImage(this, 'icon_library', '📚')"
+          />
+          <div class="pin-title">Hradní bludiště</div>
+        </div>
+
+        <div class="map-pin" id="node-4" onclick="openRoom(4)">
+          <div class="pin-badge" id="badge-4">⭐ 0</div>
+          <img
+            src="icon_lupa.png"
+            alt="Lupa"
+            class="pin-img"
+            onerror="fixImage(this, 'icon_lupa', '🔍')"
+          />
+          <div class="pin-title">Detektivní lupa</div>
+        </div>
+
+        <div class="map-pin" id="node-5" onclick="openRoom(5)">
+          <div class="pin-badge" id="badge-5">⭐ 0</div>
+          <img
+            src="icon_scale.png"
+            alt="Váha"
+            class="pin-img"
+            onerror="fixImage(this, 'icon_scale', '⚖️')"
+          />
+          <div class="pin-title">Kouzelná váha</div>
+        </div>
+
+        <div class="map-pin chest" id="node-chest" onclick="finishSession()">
+          <div class="pin-badge">PŘEHLED</div>
+          <img
+            src="icon_crystal.png"
+            alt="Krystal"
+            class="pin-img"
+            onerror="fixImage(this, 'icon_crystal', '🏆')"
+          />
+          <div class="pin-title">Diplom a výsledky</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 1. STANOVIŠTĚ: KOMNATA ZRCADEL -->
+    <div class="screen" id="screen-room1">
+      <div class="floating-header">
+        <h2>1. Komnata zrcadel • Sada (<span id="r1-progress">1</span>/8)</h2>
+        <p>Klikni na zrcadlo se slovem, které významem patří do věty.</p>
+      </div>
+
+      <div class="sentence-pill" id="r1-sentence">Načítám větu...</div>
+
+      <div class="mirrors-container">
+        <div class="mirror" id="mirror-left" onclick="checkMirror('left')">
+          <div class="mirror-word" id="word-left">být</div>
+          <div class="mirror-sub" id="sub-left">(existovat)</div>
+        </div>
+        <div class="mirror" id="mirror-right" onclick="checkMirror('right')">
+          <div class="mirror-word" id="word-right">bít</div>
+          <div class="mirror-sub" id="sub-right">(tlouct)</div>
+        </div>
+      </div>
+
+      <div class="floating-footer">
+        <span id="r1-feedback" style="font-weight: 700; font-size: 1.05rem"
+          >Vyber správné zrcadlo!</span
+        >
+        <div style="display: flex; gap: 10px">
+          <button
+            class="btn"
+            id="btn-next-r1"
+            style="display: none; padding: 8px 18px; font-size: 0.95rem"
+            onclick="startR1Round()"
+          >
+            🔄 Další sada vět
+          </button>
+          <button
+            class="btn"
+            style="
+              padding: 8px 18px;
+              font-size: 0.95rem;
+              background: #475569;
+              color: #fff;
+              box-shadow: none;
+            "
+            onclick="showScreen('screen-map')"
+          >
+            Výběr miniher ➔
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. STANOVIŠTĚ: TRUHLIČKY POKLADŮ -->
+    <div class="screen" id="screen-room2">
+      <div class="floating-header">
+        <h2>2. Truhličky pokladů</h2>
+        <p>
+          Roztřiď kartičky do správných
+          <strong>truhliček podle příbuznosti</strong>. Chytáky hoď do koše!
+        </p>
+      </div>
+
+      <div id="r2-chests-container" class="r2-chests-wrapper"></div>
+
+      <div class="floating-footer">
+        <span id="r2-feedback" style="font-weight: 700; font-size: 1.05rem"
+          >Klikni na kartičku a pak na truhličku (nebo ji přetáhni)!</span
+        >
+        <div style="display: flex; gap: 10px">
+          <button
+            class="btn"
+            id="btn-next-r2"
+            style="display: none; padding: 8px 18px; font-size: 0.95rem"
+            onclick="initR2Chests()"
+          >
+            🔄 Další sada slov
+          </button>
+          <button
+            class="btn"
+            style="
+              padding: 8px 18px;
+              font-size: 0.95rem;
+              background: #475569;
+              color: #fff;
+              box-shadow: none;
+            "
+            onclick="showScreen('screen-map')"
+          >
+            Výběr miniher ➔
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. STANOVIŠTĚ: HRADNÍ BLUDIŠTĚ -->
+    <div class="screen" id="screen-room3">
+      <div class="floating-header">
+        <h2>3. Hradní bludiště</h2>
+        <p>
+          Vyber vždy <strong>pravopisně správnou větu</strong> a doveď
+          královskou korunu bludištěm až ke krystalu!
+        </p>
+      </div>
+
+      <div id="r3-maze-container" class="r3-maze-wrapper"></div>
+
+      <div class="floating-footer">
+        <span id="r3-feedback" style="font-weight: 700; font-size: 1.05rem"
+          >Pozor – chybný krok tě vrátí o jedno políčko zpět!</span
+        >
+        <div style="display: flex; gap: 10px">
+          <button
+            class="btn"
+            id="btn-next-r3"
+            style="display: none; padding: 8px 18px; font-size: 0.95rem"
+            onclick="renderR3()"
+          >
+            🔄 Nová cesta bludištěm
+          </button>
+          <button
+            class="btn"
+            style="
+              padding: 8px 18px;
+              font-size: 0.95rem;
+              background: #475569;
+              color: #fff;
+              box-shadow: none;
+            "
+            onclick="showScreen('screen-map')"
+          >
+            Výběr miniher ➔
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. STANOVIŠTĚ: DETEKTIVNÍ LUPA -->
+    <div class="screen" id="screen-room4">
+      <div class="floating-header">
+        <h2>4. Detektivní lupa</h2>
+        <p>
+          Najdi v každém dopise od skřítka Chybíka
+          <strong>3 pravopisné chyby</strong>, klikni na ně a dopis zkontroluj!
+        </p>
+      </div>
+
+      <div id="r4-book-container" class="r4-book-wrapper"></div>
+
+      <div class="floating-footer">
+        <span id="r4-feedback" style="font-weight: 700; font-size: 1.05rem"
+          >Pozor na chytáky jako bílý, bidlo nebo nabít!</span
+        >
+        <div style="display: flex; gap: 10px">
+          <button
+            class="btn"
+            id="btn-next-r4"
+            style="display: none; padding: 8px 18px; font-size: 0.95rem"
+            onclick="initR4()"
+          >
+            🔄 Další dopis
+          </button>
+          <button
+            class="btn"
+            style="
+              padding: 8px 18px;
+              font-size: 0.95rem;
+              background: #475569;
+              color: #fff;
+              box-shadow: none;
+            "
+            onclick="showScreen('screen-map')"
+          >
+            Výběr miniher ➔
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. STANOVIŠTĚ: HRADNÍ VÁHA MOUDROSTI -->
+    <div class="screen" id="screen-room5">
+      <div class="floating-header">
+        <h2>5. Hradní váha moudrosti</h2>
+        <p>
+          Rozlušti hádanky a polož na misku váhy správné závaží, aby se váha
+          vyrovnala!
+        </p>
+      </div>
+
+      <div id="r5-scale-container" class="r5-scale-wrapper"></div>
+
+      <div class="floating-footer">
+        <span id="r5-feedback" style="font-weight: 700; font-size: 1.05rem"
+          >Vyber správnou odpověď a vyvaž misky vah!</span
+        >
+        <div style="display: flex; gap: 10px">
+          <button
+            class="btn"
+            id="btn-next-r5"
+            style="display: none; padding: 8px 18px; font-size: 0.95rem"
+            onclick="loadR5()"
+          >
+            🔄 Další sada hádanek
+          </button>
+          <button
+            class="btn"
+            style="
+              padding: 8px 18px;
+              font-size: 0.95rem;
+              background: #475569;
+              color: #fff;
+              box-shadow: none;
+            "
+            onclick="showScreen('screen-map')"
+          >
+            Výběr miniher ➔
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FINÁLNÍ OBRAZOVKA: DIPLOM A PŘEHLED TRÉNINKU -->
+    <div class="screen" id="screen-chest">
+      <div class="diploma-box" id="diploma-box" style="display: block">
+        <div style="font-size: 3.5rem">🏆⭐🦉</div>
+        <h1>DIPLOM PILNÉHO TRENÉRA</h1>
+        <p style="color: #334155; font-size: 1.15rem">
+          Uděluje se úspěšnému detektivovi:
+        </p>
+        <div class="diploma-player" id="diploma-player-name">Detektiv</div>
+        <p
+          id="diploma-stats"
+          style="
+            color: #059669;
+            font-weight: 800;
+            margin: 10px 0;
+            font-size: 1.1rem;
+          "
+        ></p>
+        <div
+          id="diploma-breakdown"
+          style="
+            color: #334155;
+            font-size: 0.98rem;
+            margin: 10px auto;
+            max-width: 520px;
+            background: #fef3c7;
+            padding: 12px 16px;
+            border-radius: 14px;
+          "
+        ></div>
+        <p style="color: #b45309; font-weight: 800; margin-top: 12px">
+          Moudrá sova Běla & Království Češtiny
+        </p>
+        <div
+          class="no-print"
+          style="
+            margin-top: 16px;
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+          "
+        >
+          <button class="btn" onclick="window.print()">
+            🖨️ Vytisknout diplom
+          </button>
+          <button
+            class="btn"
+            style="background: #334155; color: #fff; box-shadow: none"
+            onclick="showScreen('screen-map')"
+          >
+            Pokračovat v tréninku ➔
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODERNÍ SOVA BĚLA -->
+    <div class="owl-bubble" id="owl-bubble">
+      <strong style="color: #b45309">🦉 Moudrá sova Běla radí:</strong><br />
+      <span id="owl-text"
+        >Ahoj! Tady můžeš trénovat libovolnou minihru, jak dlouho chceš. Za
+        každý správný úkol získáš hvězdičku!</span
+      >
+    </div>
+    <div
+      class="owl-widget hidden"
+      id="owl-widget"
+      onclick="toggleOwl()"
+      title="Klikni pro nápovědu"
+    >
+      <div class="owl-avatar-frame">
+        <img
+          src="sova.jpg"
+          alt="Moudrá sova Běla"
+          onerror="fixImage(this, 'sova', '🦉')"
+        />
+      </div>
+      <div class="owl-label">💡 Sova Běla</div>
+    </div>
+
+    <script src="game-trenazer.js"></script>
+  </body>
+</html>
