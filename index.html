@@ -21,13 +21,6 @@
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <a
-      href="index.html"
-      class="back-to-hub"
-      onclick="return goBackToHub(event);"
-    >
-      ⬅ Rozcestník B
-    </a>
     <!-- HORNÍ LIŠTA -->
     <div class="top-bar hidden" id="top-bar">
       <div class="nav-group">
@@ -49,7 +42,7 @@
           Výběr miniher
         </button>
         <button class="nav-btn" id="sound-btn" onclick="toggleSound()">
-          🔊 Zvuk
+          🔇 Ztlumeno
         </button>
       </div>
       <div class="nav-group">
@@ -205,6 +198,7 @@
     <!-- 1. STANOVIŠTĚ: KOMNATA ZRCADEL -->
     <div class="screen" id="screen-room1">
       <div class="floating-header">
+        <div class="set-selector" id="r1-set-selector"></div>
         <h2>1. Komnata zrcadel • Sada (<span id="r1-progress">1</span>/8)</h2>
         <p>Klikni na zrcadlo se slovem, které významem patří do věty.</p>
       </div>
@@ -255,6 +249,7 @@
     <!-- 2. STANOVIŠTĚ: TRUHLIČKY POKLADŮ -->
     <div class="screen" id="screen-room2">
       <div class="floating-header">
+        <div class="set-selector" id="r2-set-selector"></div>
         <h2>2. Truhličky pokladů</h2>
         <p>
           Roztřiď kartičky do správných
@@ -297,6 +292,7 @@
     <!-- 3. STANOVIŠTĚ: HRADNÍ BLUDIŠTĚ -->
     <div class="screen" id="screen-room3">
       <div class="floating-header">
+        <div class="set-selector" id="r3-set-selector"></div>
         <h2>3. Hradní bludiště</h2>
         <p>
           Vyber vždy <strong>pravopisně správnou větu</strong> a doveď
@@ -339,6 +335,7 @@
     <!-- 4. STANOVIŠTĚ: DETEKTIVNÍ LUPA -->
     <div class="screen" id="screen-room4">
       <div class="floating-header">
+        <div class="set-selector" id="r4-set-selector"></div>
         <h2>4. Detektivní lupa</h2>
         <p>
           Najdi v každém dopise od skřítka Chybíka
@@ -381,6 +378,7 @@
     <!-- 5. STANOVIŠTĚ: HRADNÍ VÁHA MOUDROSTI -->
     <div class="screen" id="screen-room5">
       <div class="floating-header">
+        <div class="set-selector" id="r5-set-selector"></div>
         <h2>5. Hradní váha moudrosti</h2>
         <p>
           Rozlušti hádanky a polož na misku váhy správné závaží, aby se váha

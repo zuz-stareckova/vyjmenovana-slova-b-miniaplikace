@@ -1401,39 +1401,6 @@ body {
   font-size: 0.98rem;
 }
 
-/* Tlačítko pro návrat zpět na rozcestník B – vlevo dole */
-.back-to-hub {
-  position: fixed;
-  bottom: 14px;
-  left: 14px;
-  z-index: 9000;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 9px 15px;
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(6px);
-  border: 1.5px solid rgba(251, 191, 36, 0.55);
-  border-radius: 12px;
-  color: #fde68a;
-  font-family: "Rubik", system-ui, sans-serif;
-  font-size: 0.9rem;
-  font-weight: 700;
-  text-decoration: none;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
-  transition:
-    transform 0.15s ease,
-    background 0.15s ease,
-    border-color 0.15s ease;
-}
-
-.back-to-hub:hover {
-  background: rgba(30, 41, 59, 0.98);
-  border-color: #fbbf24;
-  color: #ffffff;
-  transform: translateY(-2px);
-}
-
 @media (max-width: 600px) {
   .back-to-hub {
     bottom: 8px;
@@ -1441,4 +1408,52 @@ body {
     padding: 6px 11px;
     font-size: 0.8rem;
   }
+}
+
+/* === VÝBĚR SADY (SADA 1 - 10) === */
+.set-selector {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  max-width: 860px;
+  width: 100%;
+  margin: 4px 0;
+  flex-shrink: 0;
+}
+
+.set-btn {
+  background: rgba(15, 23, 42, 0.72);
+  color: #e2e8f0;
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  border-radius: 50px;
+  padding: 5px 12px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.set-btn:hover {
+  background: rgba(251, 191, 36, 0.22);
+  border-color: var(--gold);
+  color: #fff;
+}
+
+.set-btn.active {
+  background: linear-gradient(135deg, #fbbf24, #d97706);
+  color: #1e1b18;
+  border-color: #fef3c7;
+  box-shadow: 0 0 12px rgba(251, 191, 36, 0.5);
+  transform: scale(1.05);
+}
+
+.set-btn.completed::after {
+  content: " ✓";
+  color: #10b981;
+  font-weight: 900;
+}
+
+.set-btn.active.completed::after {
+  color: #064e3b;
 }
