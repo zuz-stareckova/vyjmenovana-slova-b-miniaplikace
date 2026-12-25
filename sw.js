@@ -1,4 +1,4 @@
-const CACHE_NAME = "trenazer-rodice-v1";
+const CACHE_NAME = "trenazer-rodice-v2";
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
@@ -15,7 +15,7 @@ const FILES_TO_CACHE = [
   "./icon_library.png",
   "./icon_lupa.png",
   "./icon_scale.png",
-  "./truhla_y.jpg"
+  "./truhla_y.jpg",
 ];
 
 // Instalace a uložení souborů do paměti zařízení
@@ -23,10 +23,8 @@ self.addEventListener("install", (e) => {
   e.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
       // Použijeme map + catch, aby případný chybějící obrázek neshodil celou instalaci
-      return Promise.allSettled(
-        FILES_TO_CACHE.map((url) => cache.add(url))
-      );
-    })
+      return Promise.allSettled(FILES_TO_CACHE.map((url) => cache.add(url)));
+    }),
   );
   self.skipWaiting();
 });
@@ -34,13 +32,15 @@ self.addEventListener("install", (e) => {
 // Smazání starých verzí paměti při budoucích aktualizacích
 self.addEventListener("activate", (e) => {
   e.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
-    )
+    caches
+      .keys()
+      .then((keys) =>
+        Promise.all(
+          keys
+            .filter((key) => key !== CACHE_NAME)
+            .map((key) => caches.delete(key)),
+        ),
+      ),
   );
   self.clients.claim();
 });
@@ -53,6 +53,6 @@ self.addEventListener("fetch", (e) => {
   e.respondWith(
     caches.match(e.request).then((response) => {
       return response || fetch(e.request);
-    })
+    }),
   );
 });
