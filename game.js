@@ -24,6 +24,7 @@ let completedSets = JSON.parse(
 );
 
 function markSetCompleted(roomNum, setIndex) {
+  if (setIndex === 10) return; // Náhodný režim je nekonečný
   if (!completedSets[roomNum].includes(setIndex)) {
     completedSets[roomNum].push(setIndex);
     localStorage.setItem(
@@ -37,11 +38,18 @@ function markSetCompleted(roomNum, setIndex) {
 function renderSetSelector(roomNum) {
   const container = document.getElementById(`r${roomNum}-set-selector`);
   if (!container) return;
-  container.innerHTML = Array.from({ length: TOTAL_SETS }, (_, i) => {
+
+  let html = Array.from({ length: TOTAL_SETS }, (_, i) => {
     const isActive = currentSet[roomNum] === i;
     const isDone = completedSets[roomNum].includes(i);
     return `<button class="set-btn ${isActive ? "active" : ""} ${isDone ? "completed" : ""}" onclick="selectRoomSet(${roomNum}, ${i})">Sada ${i + 1}</button>`;
   }).join("");
+
+  // 11. sada: Nekonečný náhodný výběr
+  const isRandomActive = currentSet[roomNum] === 10;
+  html += `<button class="set-btn ${isRandomActive ? "active" : ""}" onclick="selectRoomSet(${roomNum}, 10)" style="border-color: #38bdf8;">🎲 Náhodný výběr</button>`;
+
+  container.innerHTML = html;
 }
 
 function selectRoomSet(roomNum, setIndex) {
@@ -523,19 +531,34 @@ let r1Locked = false;
 function startR1Round(setIdx = currentSet[1]) {
   currentSet[1] = setIdx;
   renderSetSelector(1);
-  r1Session = r1Sets[setIdx];
+
+  if (setIdx === 10) {
+    r1Session = [...r1MasterPool].sort(() => Math.random() - 0.5).slice(0, 10);
+  } else {
+    r1Session = r1Sets[setIdx];
+  }
+
   r1Idx = 0;
   r1Locked = false;
 
   const lbl = document.getElementById("r1-set-label");
-  if (lbl) lbl.innerText = `Sada ${setIdx + 1}`;
+  if (lbl) {
+    lbl.innerText = setIdx === 10 ? "🎲 Náhodný výběr" : `Sada ${setIdx + 1}`;
+  }
 
   const nextBtn = document.getElementById("btn-next-r1");
   if (nextBtn) {
     nextBtn.style.display = "none";
-    nextBtn.onclick = () => selectRoomSet(1, (setIdx + 1) % TOTAL_SETS);
-    nextBtn.innerText = `➔ Další sada (Sada ${((setIdx + 1) % TOTAL_SETS) + 1})`;
+    if (setIdx === 10) {
+      nextBtn.onclick = () => selectRoomSet(1, 10);
+      nextBtn.innerText = "🔄 Další náhodný mix";
+    } else {
+      const nextSet = (setIdx + 1) % TOTAL_SETS;
+      nextBtn.onclick = () => selectRoomSet(1, nextSet);
+      nextBtn.innerText = `➔ Další sada (Sada ${nextSet + 1})`;
+    }
   }
+
   document.getElementById("r1-feedback").innerHTML = "Vyber správné zrcadlo!";
   loadR1();
 }
@@ -545,9 +568,9 @@ function loadR1() {
   document.getElementById("r1-progress").innerText = r1Idx + 1;
   document.getElementById("r1-sentence").innerText = q.s;
   document.getElementById("word-left").innerText = q.l[0];
-  document.getElementById("sub-left").innerText = q.l[1];
+  document.getElementById("sub-left").innerText = "";
   document.getElementById("word-right").innerText = q.r[0];
-  document.getElementById("sub-right").innerText = q.r[1];
+  document.getElementById("sub-right").innerText = "";
   document.getElementById("owl-text").innerText = q.h;
   document.getElementById("mirror-left").className = "mirror";
   document.getElementById("mirror-right").className = "mirror";
@@ -572,18 +595,24 @@ function checkMirror(side) {
         loadR1();
       } else {
         markSetCompleted(1, currentSet[1]);
-        fb.innerHTML = `<span style='color:#fde047'>🎉 Sada ${currentSet[1] + 1} hotová (10/10)!</span>`;
+        const doneText =
+          currentSet[1] === 10
+            ? "🎲 Náhodná sada hotová (10/10)!"
+            : `Sada ${currentSet[1] + 1} hotová (10/10)!`;
+        fb.innerHTML = `<span style='color:#fde047'>🎉 ${doneText}</span>`;
         const nextBtn = document.getElementById("btn-next-r1");
         if (nextBtn) nextBtn.style.display = "inline-block";
       }
     }, 650);
   } else {
     const picked = side === "left" ? q.l[0] : q.r[0];
-    recordMistake(`zrcadlo (Sada ${currentSet[1] + 1}): zvolil „${picked}“`);
+    const pickedMeaning = side === "left" ? q.l[1] : q.r[1];
+    recordMistake(
+      `zrcadlo (${currentSet[1] === 10 ? "Náhodný" : "Sada " + (currentSet[1] + 1)}): zvolil „${picked}“`,
+    );
     playSound("error");
     m.classList.add("shake");
-    fb.innerHTML =
-      "<span style='color:#f87171'>❌ Tohle zrcadlo se zamlžilo, zkus druhé!</span>";
+    fb.innerHTML = `<span style='color:#f87171'>❌ Zvolil jsi <strong>${picked}</strong> ${pickedMeaning}. ${q.h}</span>`;
     setTimeout(() => m.classList.remove("shake"), 400);
   }
 }
@@ -677,18 +706,18 @@ const r2TrapsPool = [
   { text: "bílina", hint: "Chyták! „bílina“ má měkké Í → do koše!" },
 ];
 
-// 10 pevných sad (každá má 4 skupiny po 3 slovech = 12 slov + 3 chytáky)
+// 10 pevných sad (každá má 3 skupiny po 3 slovech = 9 slov + 3 chytáky)
 const r2Sets = [
-  { groups: ["BYT", "BYDLIT", "OBYVATEL", "BYT_DUM"], traps: [0, 1, 2] },
-  { groups: ["NABYTEK", "DOBYTEK", "OBYCEJ", "BYSTRY"], traps: [3, 4, 5] },
-  { groups: ["BYLINA", "KOBYLA", "BYK", "PRIBYTEK"], traps: [6, 7, 8] },
-  { groups: ["BYT", "PRIBYTEK", "BYSTRY", "BYLINA"], traps: [1, 4, 9] },
-  { groups: ["BYDLIT", "BYT_DUM", "NABYTEK", "OBYCEJ"], traps: [0, 3, 6] },
-  { groups: ["OBYVATEL", "DOBYTEK", "KOBYLA", "BYK"], traps: [2, 5, 8] },
-  { groups: ["BYT", "OBYVATEL", "DOBYTEK", "BYSTRY"], traps: [0, 4, 7] },
-  { groups: ["BYDLIT", "NABYTEK", "BYLINA", "KOBYLA"], traps: [1, 5, 9] },
-  { groups: ["BYT_DUM", "OBYCEJ", "BYK", "PRIBYTEK"], traps: [2, 6, 3] },
-  { groups: ["BYT", "BYDLIT", "BYLINA", "DOBYTEK"], traps: [0, 1, 8] },
+  { groups: ["BYT", "BYDLIT", "OBYVATEL"], traps: [0, 1, 2] },
+  { groups: ["NABYTEK", "DOBYTEK", "OBYCEJ"], traps: [3, 4, 5] },
+  { groups: ["BYLINA", "KOBYLA", "BYK"], traps: [6, 7, 8] },
+  { groups: ["BYT", "PRIBYTEK", "BYSTRY"], traps: [1, 4, 9] },
+  { groups: ["BYDLIT", "BYT_DUM", "NABYTEK"], traps: [0, 3, 6] },
+  { groups: ["OBYVATEL", "DOBYTEK", "KOBYLA"], traps: [2, 5, 8] },
+  { groups: ["BYT", "OBYVATEL", "DOBYTEK"], traps: [0, 4, 7] },
+  { groups: ["BYDLIT", "NABYTEK", "BYLINA"], traps: [1, 5, 9] },
+  { groups: ["BYT_DUM", "OBYCEJ", "BYK"], traps: [2, 6, 3] },
+  { groups: ["BYT", "BYLINA", "PRIBYTEK"], traps: [0, 1, 8] },
 ];
 
 function initR2Chests(setIdx = currentSet[2]) {
@@ -704,7 +733,18 @@ function initR2Chests(setIdx = currentSet[2]) {
     nextBtn.innerText = `➔ Další sada (Sada ${((setIdx + 1) % TOTAL_SETS) + 1})`;
   }
 
-  const def = r2Sets[setIdx];
+  let def;
+  if (setIdx === 10) {
+    const allGroupIds = Object.keys(r2Groups)
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3);
+    const allTrapIdxs = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]
+      .sort(() => Math.random() - 0.5)
+      .slice(0, 3);
+    def = { groups: allGroupIds, traps: allTrapIdxs };
+  } else {
+    def = r2Sets[setIdx];
+  }
   const chosenChests = def.groups.map((gid, idx) => ({
     id: gid,
     title: `${idx + 1}. ${r2Groups[gid].title}`,
@@ -787,7 +827,7 @@ function initR2Chests(setIdx = currentSet[2]) {
     const remaining = words.filter((w) => !w.done).length;
     container.innerHTML = `
       <div class="r2-status">
-        Sada ${setIdx + 1} • Zbývá kartiček: <strong>${remaining} / 15</strong> (3 slova do každé truhličky + 3 chytáky)
+        Sada ${setIdx + 1} • Zbývá kartiček: <strong>${remaining} / 12</strong> (3 slova do každé truhličky + 3 chytáky)
       </div>
 
       <div class="drag-words-pool">
@@ -800,7 +840,7 @@ function initR2Chests(setIdx = currentSet[2]) {
           .join("")}
       </div>
 
-      <div class="five-chests-row" style="grid-template-columns: repeat(4, 1fr);">
+      <div class="five-chests-row" style="grid-template-columns: repeat(3, 1fr);">
         ${chosenChests
           .map(
             (c) => `
@@ -1097,7 +1137,10 @@ function renderR3(setIdx = currentSet[3]) {
     [3, 2],
     [3, 3],
   ];
-  const steps = r3Sets[setIdx];
+  const steps =
+    setIdx === 10
+      ? [...r3MasterPool].sort(() => Math.random() - 0.5).slice(0, 6)
+      : r3Sets[setIdx];
 
   let stepIdx = 0;
   let hasLock = false;
@@ -1475,7 +1518,10 @@ function initR4(setIdx = currentSet[4], letterIdx = 0) {
   if (!container) return;
   if (nextBtn) nextBtn.style.display = "none";
 
-  const setLetters = r4Sets[setIdx];
+  const setLetters =
+    setIdx === 10
+      ? [...r4LettersPool].sort(() => Math.random() - 0.5).slice(0, 4)
+      : r4Sets[setIdx];
   const cur = setLetters[r4LetterIdx];
   let selected = new Set();
   let evaluated = false;
@@ -1788,7 +1834,10 @@ function loadR5(setIdx = currentSet[5]) {
   if (fb)
     fb.innerHTML = `Sada ${setIdx + 1}: Vyber správnou odpověď a vyvaž misky vah!`;
 
-  const riddles = r5Sets[setIdx];
+  const riddles =
+    setIdx === 10
+      ? [...r5MasterPool].sort(() => Math.random() - 0.5).slice(0, 4)
+      : r5Sets[setIdx];
   let idx = 0;
   let balanced = false;
   let tiltAngle = -11;
