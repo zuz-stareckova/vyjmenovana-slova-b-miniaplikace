@@ -1,4 +1,4 @@
-const CACHE_NAME = "trenazer-rodice-v4";
+const CACHE_NAME = "trenazer-rodice-v5";
 const FILES_TO_CACHE = [
   "./",
   "./index.html",
